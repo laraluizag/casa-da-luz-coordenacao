@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Dezembro</title>
+  <link rel="icon" href="logo.png" type="image/png">
+  <script src="https://www.gstatic.com/firebasejs/9.6.11/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.11/firebase-firestore-compat.js"></script>
+  <style>
+    /* Reset e estrutura */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #fff8e1;
+      color: #333;
+      padding: 20px;
+    }
+
+    /* Cabeçalho */
+    .cabecalho {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .logo {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      margin: 0 auto 10px;
+    }
+
+    /* Título */
+    h1 {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    /* Seções */
+    .secao {
+      background-color: #fffde7;
+      border: 2px solid #fbc02d;
+      padding: 20px;
+      margin-bottom: 30px;
+      border-radius: 10px;
+    }
+
+    .secao h2 {
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .label-dia {
+      font-weight: normal;
+    }
+
+    .data-input {
+      padding: 5px;
+      width: 80px;
+      border: 1px solid #fbc02d;
+      border-radius: 5px;
+      background-color: #fffde7;
+      text-align: center;
+    }
+
+    /* Tabelas */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    td {
+      border: 1px solid #fbc02d;
+      padding: 10px;
+    }
+
+    td textarea {
+      width: 100%;
+      height: 80px;
+      padding: 8px;
+      resize: vertical;
+      border: 1px solid #ccc;
+      font-family: inherit;
+      font-size: 18px;
+      background-color: #fffde7;
+      box-sizing: border-box;
+    }
+
+    /* Botão */
+    .botao-container {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .limpar-btn {
+      background-color: #fbc02d;
+      color: white;
+      padding: 10px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    .limpar-btn:hover {
+      background-color: #f57f17;
+    }
+
+    @media (max-width: 768px) {
+      td textarea {
+        height: 60px;
+        font-size: 16px;
+      }
+
+      .secao {
+        padding: 15px;
+      }
+
+      .limpar-btn {
+        padding: 8px 16px;
+        font-size: 15px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .logo {
+        width: 90px;
+        height: 90px;
+      }
+
+      h1 {
+        font-size: 20px;
+        margin-bottom: 20px;
+      }
+
+      .secao h2 {
+        font-size: 16px;
+      }
+
+      .data-input {
+        width: 70px;
+        padding: 4px;
+      }
+
+      td textarea {
+        height: 50px;
+        font-size: 14px;
+      }
+
+      .limpar-btn {
+        width: 90%;
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="cabecalho">
+    <img src="logo.png" alt="Logo" class="logo">
+    <h1>Trabalho de Dezembro</h1>
+  </div>
+
+  <div id="tabelas-container"></div>
+
+  <!-- Botão de limpeza no final -->
+  <div class="botao-container">
+    <button class="limpar-btn" onclick="limparTudo()">
+      🔴 Limpar todas as tabelas
+    </button>
+  </div>
+
+  <script>
+    const mes = "dezembro";
+    // Firebase Config
+    const firebaseConfig = {
+    apiKey: "AIzaSyAotfS97MN2wooYOStgRjkANtZDRzj7Uc4",
+    authDomain: "casa-da-luz-coordenacao.firebaseapp.com",
+    projectId: "casa-da-luz-coordenacao",
+    storageBucket: "casa-da-luz-coordenacao.firebasestorage.app",
+    messagingSenderId: "1089708717592",
+    appId: "1:1089708717592:web:af755836210715c2ba756d"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const container = document.getElementById('tabelas-container');
+
+    for (let i = 1; i <= 5; i++) {
+    criarTabela('Quarta', `${mes}-quarta-${i}`, 4);
+    criarTabela('Sábado', `${mes}-sabado-${i}`, 5);
+    }
+
+
+    function criarTabela(titulo, id, linhas) {
+      const secao = document.createElement('div');
+      secao.className = 'secao';
+
+      const tituloHTML = `
+        <h2>${titulo} 
+          <input type="text" class="data-input" id="data-${id}" placeholder="DD/MM">
+        </h2>
+      `;
+      secao.innerHTML = tituloHTML;
+
+      const tabela = document.createElement('table');
+      tabela.id = id;
+
+      const tbody = document.createElement('tbody');
+      for (let i = 0; i < linhas; i++) {
+        const row = document.createElement('tr');
+        for (let j = 0; j < 3; j++) {
+          const td = document.createElement('td');
+          td.innerHTML = '<textarea></textarea>';
+          row.appendChild(td);
+        }
+        tbody.appendChild(row);
+      }
+      tabela.appendChild(tbody);
+      secao.appendChild(tabela);
+
+      const btn = document.createElement('button');
+      btn.className = 'limpar-btn';
+      btn.textContent = `Salvar ${titulo}`;
+      btn.onclick = () => salvarTabela(id);
+      secao.appendChild(btn);
+
+      container.appendChild(secao);
+    }
+
+    function salvarTabela(tabelaId) {
+      const tabela = document.getElementById(tabelaId);
+      const linhas = tabela.querySelectorAll("tbody tr");
+      const dados = [];
+
+      linhas.forEach(linha => {
+        const colunas = linha.querySelectorAll("textarea");
+        const linhaDados = {
+          coluna1: colunas[0].value,
+          coluna2: colunas[1].value,
+          coluna3: colunas[2].value
+        };
+        dados.push(linhaDados);
+      });
+
+      const dataInput = document.getElementById("data-" + tabelaId).value;
+
+      db.collection("tabelas").doc(tabelaId).set({
+        data: dataInput,
+        linhas: dados
+      })
+      .then(() => alert("Salvo com sucesso: " + tabelaId))
+      .catch(error => alert("Erro ao salvar: " + error));
+    }
+
+    function limparTudo() {
+      if (!confirm("Tem certeza que deseja apagar TODAS as tabelas e dados salvos? Essa ação não pode ser desfeita.")) {
+        return;
+      }
+
+      const batch = db.batch();
+      for (let i = 1; i <= 5; i++) {
+        ['quarta', 'sabado'].forEach(tipo => {
+          const id = `${mes}-${tipo}-${i}`;
+          const ref = db.collection("tabelas").doc(id);
+          batch.delete(ref);
+        });
+      }
+
+      batch.commit().then(() => {
+        for (let i = 1; i <= 5; i++) {
+          ['quarta', 'sabado'].forEach(tipo => {
+            const id = `${tipo}-${i}`;
+            const tabela = document.getElementById(id);
+            if (tabela) {
+              tabela.querySelectorAll("textarea").forEach(input => input.value = "");
+            }
+            const campoData = document.getElementById("data-" + id);
+            if (campoData) campoData.value = "";
+          });
+        }
+
+        alert("Todas as tabelas foram apagadas com sucesso.");
+      }).catch(error => {
+        alert("Erro ao limpar as tabelas: " + error);
+      });
+    }
+
+    window.onload = function () {
+      for (let i = 1; i <= 5; i++) {
+        ['quarta', 'sabado'].forEach(tipo => {
+          const id = `${mes}-${tipo}-${i}`;
+          db.collection("tabelas").doc(id).get().then(doc => {
+            if (doc.exists) {
+              const dados = doc.data();
+              const tabela = document.getElementById(id);
+              const linhas = tabela.querySelectorAll("tbody tr");
+
+              dados.linhas.forEach((linha, i) => {
+                const inputs = linhas[i].querySelectorAll("textarea");
+                inputs[0].value = linha.coluna1 || '';
+                inputs[1].value = linha.coluna2 || '';
+                inputs[2].value = linha.coluna3 || '';
+              });
+
+              const campoData = document.getElementById("data-" + id);
+              if (campoData) campoData.value = dados.data || '';
+            }
+          });
+        });
+      }
+    };
+  </script>
+  <script>
+    const senhaCorreta = "tabelas123";
+    const senha = prompt("Digite a senha de acesso:");
+
+    if (senha !== senhaCorreta) {
+      alert("Senha incorreta. Acesso negado.");
+      document.body.innerHTML = "";
+    }
+  </script>
+</body>
+</html>
